@@ -17,7 +17,7 @@ ShellRoot {
     property string textSecondary: "#8b929c"
     property string fontFamily: "Space Grotesk"
     
-    // GitHub Theme (Teal)
+    // GitHub Theme (Dynamic)
     property string accentName: "Teal"
     property string rampEmpty: "#1a1d29"
     property string rampL1: "#134e4a"
@@ -392,19 +392,54 @@ ShellRoot {
                 anchors.rightMargin: 24
                 spacing: 12
 
+                // GitHub Row
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
-                    Text { text: "GitHub:"; color: root.textSecondary; font.pixelSize: 12; font.family: root.fontFamily; Layout.preferredWidth: 65 }
-                    TextInput {
-                        id: ghInput
-                        Layout.fillWidth: true
-                        text: root.usernameInput
-                        color: root.textPrimary; font.pixelSize: 12; font.family: root.fontFamily
-                        activeFocusOnPress: true; selectByMouse: true
-                        onTextChanged: root.usernameInput = text
-                        onAccepted: { root.fetchStats(); focus = false; }
+                    Text { 
+                        text: "GitHub:"; 
+                        color: root.textSecondary; 
+                        font.pixelSize: 12; 
+                        font.family: root.fontFamily; 
+                        Layout.preferredWidth: 65 
                     }
+                    
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 20
+                        
+                        Text {
+                            text: "Enter GitHub username"
+                            color: "#4b5563"
+                            font.pixelSize: 12
+                            font.family: root.fontFamily
+                            visible: ghInput.text === ""
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                        
+                        TextInput {
+                            id: ghInput
+                            anchors.fill: parent
+                            verticalAlignment: TextInput.AlignVCenter
+                            text: root.usernameInput
+                            color: root.textPrimary
+                            font.pixelSize: 12
+                            font.family: root.fontFamily
+                            activeFocusOnPress: true
+                            selectByMouse: true
+                            onTextChanged: root.usernameInput = text
+                            onAccepted: { root.fetchStats(); focus = false; }
+                        }
+                        
+                        Rectangle {
+                            anchors.bottom: parent.bottom
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            height: 1
+                            color: ghInput.activeFocus ? root.accentColor : "#2A2A30"
+                        }
+                    }
+
                     Rectangle {
                         Layout.preferredWidth: 18; Layout.preferredHeight: 18
                         radius: 9; color: ghRefreshArea.pressed ? "#1FFFFFFF" : "transparent"
@@ -414,19 +449,54 @@ ShellRoot {
                     Text { text: root.streak + "d"; color: root.accentColor; font.pixelSize: 12; font.family: root.fontFamily; font.bold: true; Layout.preferredWidth: 30; horizontalAlignment: Text.AlignRight }
                 }
 
+                // LeetCode Row
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
-                    Text { text: "LeetCode:"; color: root.textSecondary; font.pixelSize: 12; font.family: root.fontFamily; Layout.preferredWidth: 65 }
-                    TextInput {
-                        id: lcInput
-                        Layout.fillWidth: true
-                        text: root.lcUsernameInput
-                        color: root.textPrimary; font.pixelSize: 12; font.family: root.fontFamily
-                        activeFocusOnPress: true; selectByMouse: true
-                        onTextChanged: root.lcUsernameInput = text
-                        onAccepted: { root.fetchLcStats(); focus = false; }
+                    Text { 
+                        text: "LeetCode:"; 
+                        color: root.textSecondary; 
+                        font.pixelSize: 12; 
+                        font.family: root.fontFamily; 
+                        Layout.preferredWidth: 65 
                     }
+                    
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 20
+                        
+                        Text {
+                            text: "Enter LeetCode username"
+                            color: "#4b5563"
+                            font.pixelSize: 12
+                            font.family: root.fontFamily
+                            visible: lcInput.text === ""
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                        
+                        TextInput {
+                            id: lcInput
+                            anchors.fill: parent
+                            verticalAlignment: TextInput.AlignVCenter
+                            text: root.lcUsernameInput
+                            color: root.textPrimary
+                            font.pixelSize: 12
+                            font.family: root.fontFamily
+                            activeFocusOnPress: true
+                            selectByMouse: true
+                            onTextChanged: root.lcUsernameInput = text
+                            onAccepted: { root.fetchLcStats(); focus = false; }
+                        }
+                        
+                        Rectangle {
+                            anchors.bottom: parent.bottom
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            height: 1
+                            color: lcInput.activeFocus ? root.lcAccent : "#2A2A30"
+                        }
+                    }
+
                     Rectangle {
                         Layout.preferredWidth: 18; Layout.preferredHeight: 18
                         radius: 9; color: lcRefreshArea.pressed ? "#1FFFFFFF" : "transparent"
@@ -704,9 +774,7 @@ ShellRoot {
                 onClicked: root.settingsOpen = false
             }
 
-            // ------------------------------------------------------------------
             // PREMIUM CONTEXT MENU
-            // ------------------------------------------------------------------
             Rectangle {
                 id: menu
                 z: 950
@@ -717,7 +785,6 @@ ShellRoot {
                 border.color: "#2A2A30"
                 border.width: 1
                 visible: root.settingsOpen
-                // Clamp position to stay inside widget
                 x: Math.max(10, Math.min(win.width - width - 10, root.menuX))
                 y: Math.max(10, Math.min(win.height - height - 10, root.menuY))
 
@@ -727,7 +794,6 @@ ShellRoot {
                     anchors.margins: 12
                     spacing: 8
 
-                    // Header
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
@@ -746,7 +812,6 @@ ShellRoot {
                         }
                     }
                     
-                    // Size Row
                     Rectangle {
                         Layout.fillWidth: true
                         height: 36
@@ -792,7 +857,6 @@ ShellRoot {
                         }
                     }
 
-                    // Reset size
                     Rectangle {
                         Layout.fillWidth: true
                         height: 36
@@ -812,7 +876,6 @@ ShellRoot {
                         MouseArea { id: resetMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.setSize(380); }
                     }
 
-                    // Lock
                     Rectangle {
                         Layout.fillWidth: true
                         height: 36
@@ -846,7 +909,6 @@ ShellRoot {
                         }
                     }
 
-                    // Customize
                     Rectangle {
                         Layout.fillWidth: true
                         height: 36
@@ -872,7 +934,6 @@ ShellRoot {
                         }
                     }
 
-                    // Customize Section (Expanded)
                     ColumnLayout {
                         Layout.fillWidth: true
                         visible: root.customizeOpen
@@ -920,7 +981,6 @@ ShellRoot {
                         Rectangle { Layout.fillWidth: true; height: 1; color: "#2A2A30" }
                     }
 
-                    // Refresh
                     Rectangle {
                         Layout.fillWidth: true
                         height: 36
@@ -949,7 +1009,6 @@ ShellRoot {
                         }
                     }
                     
-                    // Reload Shell
                     Rectangle {
                         Layout.fillWidth: true
                         height: 36
