@@ -4,9 +4,7 @@ A customizable, hexagonal GitHub contribution widget for **Quickshell** and Wayl
 
 Designed for minimal desktop setups, with a dark interface, configurable appearance, and a radial visualization that keeps your GitHub activity within reach.
 
-\<!-- Replace preview\.png with an actual screenshot of the widget. -->
 
-\<p align="center">   \<a href="[https://github.com/abhaypratap08/github-hive-orbit/stargazers](https://github.com/abhaypratap08/github-hive-orbit/stargazers)">     \<img src="[https://img.shields.io/github/stars/abhaypratap08/github-hive-orbit?style=flat-square](https://img.shields.io/github/stars/abhaypratap08/github-hive-orbit?style=flat-square)" alt="GitHub Stars">   \</a>   \<a href="[https://github.com/abhaypratap08/github-hive-orbit/issues](https://github.com/abhaypratap08/github-hive-orbit/issues)">     \<img src="[https://img.shields.io/github/issues/abhaypratap08/github-hive-orbit?style=flat-square](https://img.shields.io/github/issues/abhaypratap08/github-hive-orbit?style=flat-square)" alt="GitHub Issues">   \</a>   \<img src="[https://img.shields.io/badge/platform-Wayland-blue?style=flat-square](https://img.shields.io/badge/platform-Wayland-blue?style=flat-square)" alt="Wayland">   \<img src="[https://img.shields.io/badge/built%20with-Quickshell-8CCFFF?style=flat-square](https://img.shields.io/badge/built%20with-Quickshell-8CCFFF?style=flat-square)" alt="Quickshell">   \<img src="[https://img.shields.io/badge/language-QML-orange?style=flat-square](https://img.shields.io/badge/language-QML-orange?style=flat-square)" alt="QML"> \</p>
 
 ## Features
 
@@ -14,7 +12,7 @@ Designed for minimal desktop setups, with a dark interface, configurable appeara
 - **52-Week Activity Orbit** — A radial visualization of weekly contribution totals.
 - **Contribution Streak** — Displays your current consecutive contribution streak.
 - **Programming Languages** — Aggregates language usage from your owned, non-fork repositories and displays the leading languages proportionally.
-- **GitHub Integration** — Retrieves contribution calendar and repository information through the GitHub GraphQL API.
+- **GitHub Integration** — Retrieves contribution calendar and repository information through GitHub's public data access.
 - **Automatic Refresh** — Periodically updates contribution information without requiring a manual restart.
 - **Customizable Appearance** — Configure accent colors, widget dimensions, and desktop positioning.
 - **Position Locking** — Lock the widget in place or move it when unlocked.
@@ -37,13 +35,12 @@ The preview image should show the complete widget against your desktop wallpaper
 
 ## Requirements
 
-| Dependency                                   | Purpose                                 |
-| -------------------------------------------- | --------------------------------------- |
-| [Quickshell](https://quickshell.org/)        | Desktop widget framework                |
-| Qt 6 / QtQuick                               | QML rendering and UI                    |
-| [GitHub CLI](https://cli.github.com/) (`gh`) | GitHub authentication and API access    |
-| `jq`                                         | JSON processing and settings management |
-| Wayland compositor                           | Desktop integration                     |
+| Dependency | Purpose |
+|---|---|
+| [Quickshell](https://quickshell.org/) | Desktop widget framework |
+| Qt 6 / QtQuick | QML rendering and UI |
+| `jq` | JSON processing, if used by the implementation |
+| Wayland compositor | Desktop integration |
 
 Compatible environments include Wayland compositors such as Hyprland and Sway, subject to their layer-shell support.
 
@@ -61,28 +58,16 @@ git clone https://github.com/abhaypratap08/github-hive-orbit.git ~/.config/quick
 On Arch Linux:
 
 ```fish
-sudo pacman -S --needed quickshell github-cli jq
+sudo pacman -S --needed quickshell jq
 ```
 
-### 3. Authenticate with GitHub
-
-```fish
-gh auth login
-```
-
-Verify your authentication:
-
-```fish
-gh auth status
-```
-
-The widget uses your authenticated GitHub CLI session. Do not place personal access tokens directly in `shell.qml` or commit credentials to the repository.
-
-### 4. Launch the widget
+### 3. Launch the widget
 
 ```fish
 quickshell -c github-hive-orbit
 ```
+
+That's it. No GitHub account login, personal access token, or separate authentication setup should be required for public profile data.
 
 If the configuration is already running, restart the existing instance rather than launching another copy.
 
@@ -99,7 +84,6 @@ As a result, direct keyboard interaction with the username field may not work wh
 If the widget's username field cannot receive keyboard input:
 
 1. Open the widget's configuration or settings interface, if available.
-
 2. Alternatively, edit the locally persisted settings file:
 
    ```text
@@ -160,9 +144,8 @@ exec quickshell -c github-hive-orbit
 - **QML** — Declarative user interface.
 - **QtQuick Canvas** — Custom hexagonal and radial visualizations.
 - **Quickshell** — Wayland desktop integration.
-- **GitHub GraphQL API** — Contribution and repository data.
-- **GitHub CLI** — Authentication and API access.
-- **jq** — JSON processing.
+- **GitHub public data** — Contribution and repository information.
+- **jq** — JSON processing, if required by the implementation.
 
 ## Project Structure
 
@@ -177,17 +160,9 @@ github-hive-orbit/
 
 ### GitHub data is not loading
 
-Verify that GitHub CLI is authenticated:
+Check your internet connection and verify that the selected GitHub profile is publicly accessible.
 
-```fish
-gh auth status
-```
-
-Then test API access:
-
-```fish
-gh api graphql -f query='{ viewer { login } }'
-```
+If the profile is public but data still fails to load, inspect the Quickshell logs for API or network errors.
 
 ### Widget is already running
 
@@ -225,7 +200,7 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE) for detai
 
 ---
 
-\<p align="center">
-&#x20; \<b>GitHub Hive Orbit\</b>\<br>
-&#x20; Your GitHub activity, always within orbit.
-\</p>
+<p align="center">
+  <b>GitHub Hive Orbit</b><br>
+  Your GitHub activity, always within orbit.
+</p>
