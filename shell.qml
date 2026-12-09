@@ -66,23 +66,28 @@ ShellRoot {
     property string errorMessage: ""
     property string lcError: ""
 
-    readonly property string calendarFields: "login contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { contributionCount } } } } repositories(first: 100, ownerAffiliations: [OWNER], isFork: false, orderBy: {field: UPDATED_AT, direction: DESC}) { nodes { languages(first: 20, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name color } } } } }"
-    readonly property string viewerGql: "query { viewer { " + calendarFields + " } }"
-    readonly property string userGql: "query($login: String!) { user(login: $login) { " + calendarFields + " } }"
-
     Component.onCompleted: root.loadSettings()
 
     // ------------------------------------------------------------------
-    // Data Fetching
+    // Data Fetching (GitHub via public APIs)
     // ------------------------------------------------------------------
     Process {
-        id: fetchGh
-        command: root.usernameInput.trim() === "" ? ["gh", "api", "graphql", "-f", "query=" + root.viewerGql] : ["gh", "api", "graphql", "-f", "query=" + root.userGql, "-F", "login=" + root.usernameInput.trim()]
+        id: fetchGhCal
+        command: ["curl", "-s", "https://github-contributions-api.jogruber.de/v4/" + root.usernameInput.trim() + "?y=last"]
         running: false
-        stdout: StdioCollector { onStreamFinished: root.parseGh(this.text) }
-        stderr: StdioCollector { onStreamFinished: { if (this.text.trim().length > 0) root.status = "GitHub CLI Error"; root.isFetching = false; } }
+        stdout: StdioCollector { onStreamFinished: root.parseGhCal(this.text) }
     }
 
+    Process {
+        id: fetchGhRepos
+        command: ["curl", "-s", "https://api.github.com/users/" + root.usernameInput.trim() + "/repos?per_page=100"]
+        running: false
+        stdout: StdioCollector { onStreamFinished: root.parseGhRepos(this.text) }
+    }
+
+    // ------------------------------------------------------------------
+    // Data Fetching (LeetCode)
+    // ------------------------------------------------------------------
     Process {
         id: fetchLc
         command: ["curl", "-s", "-X", "POST", "https://leetcode.com/graphql", 
@@ -170,11 +175,14 @@ ShellRoot {
     // ------------------------------------------------------------------
     function fetchStats() {
         if (root.isFetching) return;
+        if (root.usernameInput.trim() === "") return;
         root.isFetching = true;
         root.errorMessage = "";
         root.status = "Fetching GitHub…";
-        fetchGh.running = false;
-        fetchGh.running = true;
+        fetchGhCal.running = false;
+        fetchGhCal.running = true;
+        fetchGhRepos.running = false;
+        fetchGhRepos.running = true;
     }
 
     function fetchLcStats() {
@@ -186,65 +194,84 @@ ShellRoot {
         fetchLc.running = true;
     }
 
-    function parseGh(text) {
-        root.isFetching = false;
-        var payload, v;
-        try { payload = JSON.parse(text); } catch (e) { root.status = "GitHub Parse Error"; return; }
-        if (!payload.data) { root.status = "GitHub API Error"; return; }
-        v = root.usernameInput.trim() === "" ? payload.data.viewer : payload.data.user;
-        if (!v || !v.contributionsCollection) { root.status = "GitHub User Not Found"; return; }
+    function parseGhCal(text) {
+        var res;
+        try { res = JSON.parse(text); } catch (e) { root.status = "GitHub Parse Error"; root.isFetching = false; return; }
         
-        var cal = v.contributionsCollection.contributionCalendar;
-        var ds = [], wt = [];
-        cal.weeks.forEach(function (w) {
-            var s = 0;
-            w.contributionDays.forEach(function (d) { ds.push(d.contributionCount); s += d.contributionCount; });
-            wt.push(s);
-        });
+        if (!res.contributions || res.contributions.length === 0) {
+            root.status = "GitHub User Not Found"; 
+            root.isFetching = false; 
+            return;
+        }
+
+        var ds = [];
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        var map = {};
+        res.contributions.forEach(function(c) { map[c.date] = c.count; });
+        
+        for (var i = 364; i >= 0; i--) {
+            var d = new Date(today.getTime());
+            d.setDate(today.getDate() - i);
+            var dateStr = d.toISOString().split('T')[0];
+            ds.push(map[dateStr] || 0);
+        }
+        
         var st = 0, i = ds.length - 1;
         if (i >= 0 && ds[i] === 0) i--;
         while (i >= 0 && ds[i] > 0) { st++; i--; }
 
-        var languageBytes = {}, languageColors = {};
-        var repos = v.repositories && v.repositories.nodes ? v.repositories.nodes : [];
-        repos.forEach(function(repo) {
-            var edges = repo.languages && repo.languages.edges ? repo.languages.edges : [];
-            edges.forEach(function(edge) {
-                if (!edge.node || !edge.node.name) return;
-                var name = edge.node.name;
-                languageBytes[name] = (languageBytes[name] || 0) + (edge.size || 0);
-                if (edge.node.color) languageColors[name] = edge.node.color;
-            });
-        });
-
-        var ranked = [], names = Object.keys(languageBytes), totalBytes = 0;
-        for (i = 0; i < names.length; i++) {
-            var sz = languageBytes[names[i]];
-            totalBytes += sz;
-            ranked.push({ name: names[i], bytes: sz });
-        }
-        ranked.sort(function(a, b) { return b.bytes - a.bytes; });
-        
-        var langList = [], fallbackColors = ["#fde047", "#fb923c", "#22d3ee", "#60a5fa"];
-        for (i = 0; i < Math.min(3, ranked.length); i++) {
-            var lang = ranked[i];
-            langList.push({
-                name: lang.name,
-                percent: totalBytes > 0 ? Math.round(lang.bytes / totalBytes * 1000) / 10 : 0,
-                color: languageColors[lang.name] || fallbackColors[i] || root.accentColor
-            });
-        }
-
-        root.login = v.login;
-        root.usernameInput = v.login;
-        root.total = cal.totalContributions;
-        root.weekTotals = wt.slice(-52);
+        root.login = root.usernameInput;
+        root.total = res.total.lastYear || 0;
         root.days = ds;
         root.streak = st;
-        root.ghLanguages = langList;
         root.status = "Updated successfully";
+        root.isFetching = false;
+        
+        // Calculate weekly totals for the orbit
+        var wt = [], s = 0;
+        for (var i = 0; i < ds.length; i++) {
+            s += ds[i];
+            if ((i + 1) % 7 === 0) { wt.push(s); s = 0; }
+        }
+        if (ds.length % 7 !== 0) wt.push(s);
+        root.weekTotals = wt.slice(-52);
+
         root.saveSettings();
         cv.requestPaint();
+    }
+
+    function parseGhRepos(text) {
+        var res;
+        try { res = JSON.parse(text); } catch (e) { return; }
+        if (!Array.isArray(res)) return;
+        
+        var langMap = {};
+        var total = 0;
+        res.forEach(function(repo) {
+            if (repo.language) {
+                langMap[repo.language] = (langMap[repo.language] || 0) + 1;
+                total++;
+            }
+        });
+        
+        var ranked = [];
+        for (var k in langMap) {
+            ranked.push({ name: k, count: langMap[k] });
+        }
+        ranked.sort(function(a, b) { return b.count - a.count; });
+        
+        var langList = [];
+        var fallbackColors = ["#fde047", "#fb923c", "#22d3ee", "#60a5fa"];
+        for (var i = 0; i < Math.min(3, ranked.length); i++) {
+            langList.push({
+                name: ranked[i].name,
+                percent: total > 0 ? Math.round(ranked[i].count / total * 1000) / 10 : 0,
+                color: fallbackColors[i] || root.accentColor
+            });
+        }
+        root.ghLanguages = langList;
     }
 
     function parseLc(text) {
