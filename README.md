@@ -4,19 +4,9 @@ A customizable, hexagonal GitHub contribution widget for **Quickshell** and Wayl
 
 Designed for minimal desktop setups, with a dark interface, configurable appearance, and a radial visualization that keeps your GitHub activity within reach.
 
-<!-- Replace preview.png with an actual screenshot of the widget. -->
+\<!-- Replace preview\.png with an actual screenshot of the widget. -->
 
-<p align="center">
-  <a href="https://github.com/abhaypratap08/github-hive-orbit/stargazers">
-    <img src="https://img.shields.io/github/stars/abhaypratap08/github-hive-orbit?style=flat-square" alt="GitHub Stars">
-  </a>
-  <a href="https://github.com/abhaypratap08/github-hive-orbit/issues">
-    <img src="https://img.shields.io/github/issues/abhaypratap08/github-hive-orbit?style=flat-square" alt="GitHub Issues">
-  </a>
-  <img src="https://img.shields.io/badge/platform-Wayland-blue?style=flat-square" alt="Wayland">
-  <img src="https://img.shields.io/badge/built%20with-Quickshell-8CCFFF?style=flat-square" alt="Quickshell">
-  <img src="https://img.shields.io/badge/language-QML-orange?style=flat-square" alt="QML">
-</p>
+\<p align="center">   \<a href="[https://github.com/abhaypratap08/github-hive-orbit/stargazers](https://github.com/abhaypratap08/github-hive-orbit/stargazers)">     \<img src="[https://img.shields.io/github/stars/abhaypratap08/github-hive-orbit?style=flat-square](https://img.shields.io/github/stars/abhaypratap08/github-hive-orbit?style=flat-square)" alt="GitHub Stars">   \</a>   \<a href="[https://github.com/abhaypratap08/github-hive-orbit/issues](https://github.com/abhaypratap08/github-hive-orbit/issues)">     \<img src="[https://img.shields.io/github/issues/abhaypratap08/github-hive-orbit?style=flat-square](https://img.shields.io/github/issues/abhaypratap08/github-hive-orbit?style=flat-square)" alt="GitHub Issues">   \</a>   \<img src="[https://img.shields.io/badge/platform-Wayland-blue?style=flat-square](https://img.shields.io/badge/platform-Wayland-blue?style=flat-square)" alt="Wayland">   \<img src="[https://img.shields.io/badge/built%20with-Quickshell-8CCFFF?style=flat-square](https://img.shields.io/badge/built%20with-Quickshell-8CCFFF?style=flat-square)" alt="Quickshell">   \<img src="[https://img.shields.io/badge/language-QML-orange?style=flat-square](https://img.shields.io/badge/language-QML-orange?style=flat-square)" alt="QML"> \</p>
 
 ## Features
 
@@ -47,13 +37,13 @@ The preview image should show the complete widget against your desktop wallpaper
 
 ## Requirements
 
-| Dependency | Purpose |
-|---|---|
-| [Quickshell](https://quickshell.org/) | Desktop widget framework |
-| Qt 6 / QtQuick | QML rendering and UI |
-| [GitHub CLI](https://cli.github.com/) (`gh`) | GitHub authentication and API access |
-| `jq` | JSON processing and settings management |
-| Wayland compositor | Desktop integration |
+| Dependency                                   | Purpose                                 |
+| -------------------------------------------- | --------------------------------------- |
+| [Quickshell](https://quickshell.org/)        | Desktop widget framework                |
+| Qt 6 / QtQuick                               | QML rendering and UI                    |
+| [GitHub CLI](https://cli.github.com/) (`gh`) | GitHub authentication and API access    |
+| `jq`                                         | JSON processing and settings management |
+| Wayland compositor                           | Desktop integration                     |
 
 Compatible environments include Wayland compositors such as Hyprland and Sway, subject to their layer-shell support.
 
@@ -67,8 +57,6 @@ git clone https://github.com/abhaypratap08/github-hive-orbit.git ~/.config/quick
 ```
 
 ### 2. Install dependencies
-
-Install Quickshell, GitHub CLI, and `jq` using your distribution's package manager.
 
 On Arch Linux:
 
@@ -111,6 +99,7 @@ As a result, direct keyboard interaction with the username field may not work wh
 If the widget's username field cannot receive keyboard input:
 
 1. Open the widget's configuration or settings interface, if available.
+
 2. Alternatively, edit the locally persisted settings file:
 
    ```text
@@ -119,7 +108,7 @@ If the widget's username field cannot receive keyboard input:
 
 3. Restart the widget after changing the settings.
 
-**Advanced:** Developers can experiment with moving the widget to a higher layer in `shell.qml`. However, this may change its stacking order, focus behavior, and interaction with normal windows. It is not recommended as a default desktop configuration.
+**Advanced:** Developers can experiment with moving the widget to a higher layer in `shell.qml`. However, this may change its stacking order, focus behavior, and interaction with normal windows.
 
 ## Configuration
 
@@ -146,23 +135,17 @@ For implementation-specific settings, inspect `shell.qml` and the generated sett
 
 You can launch GitHub Hive Orbit automatically when your Wayland session starts.
 
-### Hyprland Lua API
+### Hyprland
 
-Add the following command at the bottom of your Hyprland Lua configuration:
+Add the following native Hyprland directive to a configuration file that is loaded by your session:
 
-```lua
-hl.exec_once("quickshell -c github-hive-orbit")
+```ini
+exec-once = quickshell -c github-hive-orbit
 ```
 
-In the Hyprland Lua API, `exec-once` is translated to `hl.exec_once()`.
+This uses Hyprland's native `exec-once` directive, which launches the command once when the compositor session starts.
 
-**Fallback:** If `hl.exec_once` throws an error in your specific Lua framework, try:
-
-```lua
-hl.exec("quickshell -c github-hive-orbit")
-```
-
-The `exec_once` variant is preferred because it launches the widget only once per session.
+**Important for Lua-based configurations:** Do not assume that a framework exposes `hl.exec_once()` or `hl.exec()`. Those are framework-specific APIs, not universal Hyprland Lua functions. If your configuration is generated through a Lua framework, use that framework's documented mechanism for adding native Hyprland directives.
 
 ### Sway
 
@@ -242,7 +225,7 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE) for detai
 
 ---
 
-<p align="center">
-  <b>GitHub Hive Orbit</b><br>
-  Your GitHub activity, always within orbit.
-</p>
+\<p align="center">
+&#x20; \<b>GitHub Hive Orbit\</b>\<br>
+&#x20; Your GitHub activity, always within orbit.
+\</p>
