@@ -204,19 +204,17 @@ ShellRoot {
         }
 
         var ds = [];
-        var today = new Date();
-        today.setHours(0, 0, 0, 0);
-        
         var map = {};
         res.contributions.forEach(function(c) { map[c.date] = c.count; });
         
+        // FIX: Use strict UTC dates to prevent timezone drift
+        var today = new Date();
+        var todayUTC = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+        
         for (var i = 364; i >= 0; i--) {
-            var d = new Date(today.getTime());
-            d.setDate(today.getDate() - i);
-            var yyyy = d.getFullYear();
-            var mm = String(d.getMonth() + 1).padStart(2, '0');
-            var dd = String(d.getDate()).padStart(2, '0');
-            var dateStr = yyyy + '-' + mm + '-' + dd;
+            var d = new Date(todayUTC.getTime());
+            d.setUTCDate(todayUTC.getUTCDate() - i);
+            var dateStr = d.toISOString().split('T')[0];
             ds.push(map[dateStr] || 0);
         }
         
@@ -290,23 +288,19 @@ ShellRoot {
         var lcMap = {};
         for (var key in subCal) {
             var d = new Date(parseInt(key) * 1000);
-            var yyyy = d.getFullYear();
-            var mm = String(d.getMonth() + 1).padStart(2, '0');
-            var dd = String(d.getDate()).padStart(2, '0');
-            var dateStr = yyyy + '-' + mm + '-' + dd;
+            // FIX: Use strict UTC dates
+            var dateStr = d.toISOString().split('T')[0];
             lcMap[dateStr] = subCal[key];
         }
 
         var ds = [];
         var today = new Date();
-        today.setHours(0, 0, 0, 0);
+        var todayUTC = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+        
         for (var i = 364; i >= 0; i--) {
-            var d = new Date(today.getTime());
-            d.setDate(today.getDate() - i);
-            var yyyy = d.getFullYear();
-            var mm = String(d.getMonth() + 1).padStart(2, '0');
-            var dd = String(d.getDate()).padStart(2, '0');
-            var dateStr = yyyy + '-' + mm + '-' + dd;
+            var d = new Date(todayUTC.getTime());
+            d.setUTCDate(todayUTC.getUTCDate() - i);
+            var dateStr = d.toISOString().split('T')[0];
             ds.push(lcMap[dateStr] || 0);
         }
         
@@ -386,7 +380,7 @@ ShellRoot {
         PanelWindow {
             id: win
             property var modelData
-            screen: modelData // Binds each window to a specific monitor
+            screen: modelData
 
             WlrLayershell.layer: WlrLayer.Bottom 
             WlrLayershell.namespace: "gh-hive-orbit"
@@ -430,7 +424,6 @@ ShellRoot {
                     anchors.rightMargin: 24
                     spacing: 12
 
-                    // GitHub Row
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
@@ -487,7 +480,6 @@ ShellRoot {
                         Text { text: root.streak + "d"; color: root.accentColor; font.pixelSize: 12; font.family: root.fontFamily; font.bold: true; Layout.preferredWidth: 30; horizontalAlignment: Text.AlignRight }
                     }
 
-                    // LeetCode Row
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
@@ -691,7 +683,8 @@ ShellRoot {
                                 }
                                 ctx.closePath();
                                 ctx.strokeStyle = "rgba(255,255,255,0.9)";
-                                ctx.lineWidth = 1.5 * u; ctx.stroke();
+                                ctx.lineWidth = 1.5 * u;
+                                ctx.stroke();
                             }
                         }
                     }
