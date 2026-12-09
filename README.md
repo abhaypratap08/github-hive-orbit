@@ -4,8 +4,7 @@ A customizable, hexagonal GitHub contribution widget for **Quickshell** and Wayl
 
 Designed for minimal desktop setups, with a dark interface, configurable appearance, and a radial visualization that keeps your GitHub activity within reach.
 
-<!-- Replace preview.png with an actual screenshot of the widget. -->
-![GitHub Hive Orbit Preview](preview.png)
+
 
 <p align="center">
   <a href="https://github.com/abhaypratap08/github-hive-orbit/stargazers">
