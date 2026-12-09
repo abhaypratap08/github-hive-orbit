@@ -4,7 +4,7 @@ A customizable, hexagonal GitHub contribution widget for **Quickshell** and Wayl
 
 Designed for minimal desktop setups, with a dark interface, configurable appearance, and a radial visualization that keeps your GitHub activity within reach.
 
-
+<!-- Replace preview.png with an actual screenshot of the widget. -->
 
 <p align="center">
   <a href="https://github.com/abhaypratap08/github-hive-orbit/stargazers">
@@ -146,15 +146,23 @@ For implementation-specific settings, inspect `shell.qml` and the generated sett
 
 You can launch GitHub Hive Orbit automatically when your Wayland session starts.
 
-### Hyprland
+### Hyprland Lua API
 
-Add this to your `hyprland.conf`:
+Add the following command at the bottom of your Hyprland Lua configuration:
 
-```ini
-exec-once = quickshell -c github-hive-orbit
+```lua
+hl.exec_once("quickshell -c github-hive-orbit")
 ```
 
-Reload your Hyprland configuration or restart your session.
+In the Hyprland Lua API, `exec-once` is translated to `hl.exec_once()`.
+
+**Fallback:** If `hl.exec_once` throws an error in your specific Lua framework, try:
+
+```lua
+hl.exec("quickshell -c github-hive-orbit")
+```
+
+The `exec_once` variant is preferred because it launches the widget only once per session.
 
 ### Sway
 
