@@ -5,7 +5,6 @@ A customizable, hexagonal GitHub contribution widget for **Quickshell** and Wayl
 Designed for minimal desktop setups, with a dark interface, configurable appearance, and a radial visualization that keeps your GitHub activity within reach.
 
 
-
 ## Features
 
 - **Hexagonal Contribution Map** — A 61-cell hexagonal spiral representing GitHub contribution activity, with today's cell highlighted.
@@ -25,7 +24,6 @@ Add a screenshot of the running widget to the repository root:
 
 ```text
 github-hive-orbit/
-├── preview.png
 ├── shell.qml
 ├── README.md
 └── ...
@@ -119,17 +117,15 @@ For implementation-specific settings, inspect `shell.qml` and the generated sett
 
 You can launch GitHub Hive Orbit automatically when your Wayland session starts.
 
-### Hyprland
+### Hyprland (Ryoku Lua API)
 
-Add the following native Hyprland directive to a configuration file that is loaded by your session:
+Add this to your `~/.config/hypr/user.lua`:
 
-```ini
-exec-once = quickshell -c github-hive-orbit
+```lua
+hl.dispatch(hl.dsp.exec_cmd("quickshell -c github-hive-orbit"))
 ```
 
-This uses Hyprland's native `exec-once` directive, which launches the command once when the compositor session starts.
-
-**Important for Lua-based configurations:** Do not assume that a framework exposes `hl.exec_once()` or `hl.exec()`. Those are framework-specific APIs, not universal Hyprland Lua functions. If your configuration is generated through a Lua framework, use that framework's documented mechanism for adding native Hyprland directives.
+This uses Ryoku's `hl.dispatch()` and `hl.dsp.exec_cmd()` API to execute the Quickshell configuration.
 
 ### Sway
 
