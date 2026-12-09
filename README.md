@@ -24,6 +24,7 @@ Add a screenshot of the running widget to the repository root:
 
 ```text
 github-hive-orbit/
+├── preview.png
 ├── shell.qml
 ├── README.md
 └── ...
@@ -134,6 +135,52 @@ Add this to your Sway configuration:
 ```ini
 exec quickshell -c github-hive-orbit
 ```
+
+## Uninstallation
+
+### 1. Stop the widget
+
+Close the running GitHub Hive Orbit instance using your Quickshell session management, or stop the corresponding Quickshell process.
+
+### 2. Remove autostart
+
+If you enabled autostart, remove the GitHub Hive Orbit launch command from your configuration.
+
+**Hyprland (Ryoku Lua API):**
+
+Remove this line from `~/.config/hypr/user.lua`:
+
+```lua
+hl.dispatch(hl.dsp.exec_cmd("quickshell -c github-hive-orbit"))
+```
+
+**Sway:**
+
+Remove this line from your Sway configuration:
+
+```ini
+exec quickshell -c github-hive-orbit
+```
+
+### 3. Remove widget files and settings
+
+To remove the widget and its locally stored preferences:
+
+```fish
+rm -rf ~/.config/quickshell/github-hive-orbit
+```
+
+This deletes the cloned repository and the widget's configuration directory, including its saved settings.
+
+### 4. Optional: Remove dependencies
+
+If you installed Quickshell and `jq` exclusively for this widget, you can remove them:
+
+```fish
+sudo pacman -Rns quickshell jq
+```
+
+**Note:** Do not run this if other applications or desktop components depend on these packages. Quickshell may be required by your desktop environment.
 
 ## Built With
 
